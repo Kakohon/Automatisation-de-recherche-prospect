@@ -39,6 +39,7 @@ tout est préparé, validé et traçable, mais aucun message réel n’est envoy
 
 **Sans ouvrir de terminal :**
 - **Sur poste local (double-clic)** : double-cliquez sur **`Lancer_Yallah.command`** (macOS / Linux) ou **`Lancer_Yallah.bat`** (Windows) — le serveur unifié démarre et ouvre automatiquement `http://127.0.0.1:8000` dans votre navigateur (un second double-clic rouvre simplement l’onglet si le serveur tourne déjà).
+- **Activer Gmail sur PC** : suivez `INSTALLATION_PC.md`, puis double-cliquez sur `Configurer Gmail.bat` (Windows) ou lancez `./configurer_gmail.sh` (macOS / Linux). Le mot de passe d’application est demandé en saisie invisible et stocké dans `data/gmail.env`, ignoré par Git.
 - **En ligne (Cloud 1-clic)** : déployez le dépôt via **`render.yaml`** (*Render → New → Blueprint*, disque persistant `/var/data` et mot de passe `admin` fort généré automatiquement) ou via le **`Dockerfile`** fourni (Railway, Koyeb, Coolify, Docker Desktop avec volume monté sur `/data`).
 
 **Accès privé de confiance par défaut.** Une authentification administrateur par variable d’environnement et HTTPS sont requis pour l’envoi réel ; ne pas exposer le mode sans authentification sur Internet. Guide et limites : [WEB_APP.md](WEB_APP.md).

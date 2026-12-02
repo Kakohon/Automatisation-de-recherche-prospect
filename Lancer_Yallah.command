@@ -20,4 +20,4 @@ fi
 
 echo "Démarrage de Yallah Services sur http://127.0.0.1:${PORT} ..."
 echo "Gardez cette fenêtre réduite pendant votre travail (Ctrl+C ou fermer pour arrêter)."
-exec python3 webapp.py --port "$PORT" --open
+exec python3 demarrer_local.py --port "$PORT"

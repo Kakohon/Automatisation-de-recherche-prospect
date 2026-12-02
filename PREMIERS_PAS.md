@@ -3,6 +3,10 @@
 > Ce guide remplace les liens `*.e2b.app` que je vous ai donnés : **ces URL ne sont pas
 > des liens publics signés**, elles ne fonctionnent pas depuis votre navigateur. Voici
 > comment ouvrir l'application et quoi faire des éléments « manquants ».
+>
+> **Sur PC (Windows / Mac / Linux)** : suivez plutôt **`INSTALLATION_PC.md`**, qui contient
+> les scripts `Configurer Gmail.bat` et `Demarrer Yallah.bat`. Le présent guide explique
+> le contexte et les autres fournisseurs.
 
 ---
 
@@ -142,7 +146,9 @@ YALLAH_ENABLE_LIVE=1 python3 manage.py daily-digest --send --email johndoenooon@
 3. Dans *Environment*, ajoutez les variables Gmail de §3.
 4. Render fournit `RENDER_EXTERNAL_URL` (converti automatiquement en `YALLAH_PUBLIC_URL`
    par l'application) et génère `YALLAH_ADMIN_PASSWORD`.
-5. Ouvrez l'URL Render, puis **Configuration** : les cartes doivent passer au vert.
+5. Ouvrez l'URL Render, puis **Configuration** : la carte « Envoi d'emails » doit
+   indiquer le fournisseur et l'expéditeur. Elle reste partielle tant que
+   `YALLAH_ENABLE_LIVE=0` (simulation) — c'est le comportement attendu.
 6. Créez votre compte admin : `python3 manage.py user-add admin --role admin`.
 
 ---

@@ -223,8 +223,6 @@ def _sections(contexte: dict[str, Any]) -> list[dict[str, Any]]:
         _secret("IMAP_HOST", "IMAP — hôte entrant (optionnel)", requis=False,
                 aide="Permet manage.py imap-poll : réponses entrantes et STOP par email."),
         _live_item(),
-        _admin_item(contexte),
-        _public_url_item(),
     ]
     if _env("YALLAH_EMAIL_TRACKING") == "1":
         email_items.append(_item("YALLAH_EMAIL_TRACKING", "Tracking email", "info",
@@ -244,7 +242,10 @@ def _sections(contexte: dict[str, Any]) -> list[dict[str, Any]]:
         ),
         tests=("resend", "smtp", "imap"),
         doc="WEB_APP.md",
-        note="Sans fournisseur, les liens mailto préremplis restent utilisables à la main : aucun envoi automatique.",
+        note="Sans fournisseur, les liens mailto préremplis restent utilisables à la main : aucun envoi automatique. "
+             "La carte reste « Partiel » tant que YALLAH_ENABLE_LIVE=0 : le fournisseur est prêt, les envois restent simulés. "
+             "Les campagnes automatiques exigent en plus YALLAH_PUBLIC_URL (section Accès) pour le lien de désinscription ; "
+             "l'administrateur et l'URL publique sont suivis dans cette section.",
     ))
 
     # 3. WhatsApp --------------------------------------------------------------
@@ -272,8 +273,6 @@ def _sections(contexte: dict[str, Any]) -> list[dict[str, Any]]:
               aide="Version prise en charge par le compte (ex. v23.0).",
               detail=_env("WHATSAPP_GRAPH_VERSION") or "v23.0"),
         _live_item(),
-        _admin_item(contexte),
-        _public_url_item(),
     ]
     sections.append(_section(
         "whatsapp",

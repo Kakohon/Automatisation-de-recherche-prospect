@@ -189,8 +189,8 @@ Diagnostic réel du dépôt, sans variable :
 | Section | État par défaut | Éléments requis manquants | Ce que la configuration débloque |
 |---|---|---|---|
 | Accès, comptes et HTTPS | Partiel | compte admin, `YALLAH_PUBLIC_URL` | Accès protégé, production, liens de désinscription |
-| Envoi d'emails | À configurer | fournisseur, `YALLAH_FROM_EMAIL`, `YALLAH_ENABLE_LIVE`, admin, URL | Campagnes et messages email, digest |
-| WhatsApp Business | Partiel | token, numéro, modèle, `REVIEWED`, live, admin, URL | Envois WhatsApp, digest WhatsApp |
+| Envoi d'emails | À configurer | fournisseur, `YALLAH_FROM_EMAIL`, `YALLAH_ENABLE_LIVE` (admin et URL suivis dans Accès) | Campagnes et messages email, digest |
+| WhatsApp Business | Partiel | token, numéro, modèle, `REVIEWED`, live (admin et URL suivis dans Accès) | Envois WhatsApp, digest WhatsApp |
 | Webhooks | À configurer | jeton Meta, secret app, secret Resend, URL | Statuts de livraison, STOP entrants |
 | Recherche web B2B | À configurer | `YALLAH_RESEARCH_ENABLED`, Tavily, Groq | Découverte autonome toutes les 5 h |
 | Digest quotidien | À configurer | destinataire, fournisseur prêt | Envoi automatique du rapport du matin |

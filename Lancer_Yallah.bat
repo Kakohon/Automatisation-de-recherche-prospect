@@ -9,14 +9,14 @@ if "%PORT%"=="" set "PORT=8000"
 where py >nul 2>nul
 if %ERRORLEVEL% EQU 0 (
     echo Demarrage de Yallah Services sur http://127.0.0.1:%PORT% ...
-    py -3 webapp.py --port %PORT% --open
+    py -3 demarrer_local.py --port %PORT%
     goto :end
 )
 
 where python >nul 2>nul
 if %ERRORLEVEL% EQU 0 (
     echo Demarrage de Yallah Services sur http://127.0.0.1:%PORT% ...
-    python webapp.py --port %PORT% --open
+    python demarrer_local.py --port %PORT%
     goto :end
 )
 
