@@ -1,0 +1,19 @@
+# Artefacts générés par le module B2C
+contenus_b2c.csv
+*.csv
+
+# Python
+__pycache__/
+*.py[cod]
+.env
+.venv/
+
+# File d'envoi generee (contient des coordonnees, ne pas versionner)
+file_envoi.md
+file_envoi.csv
+
+# Données privées de l'application web
+data/
+
+# Dépendances des tests DOM
+node_modules/
