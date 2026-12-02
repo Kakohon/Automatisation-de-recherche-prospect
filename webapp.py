@@ -3,6 +3,7 @@ import base64
 import hmac
 import html
 import campaigns
+import config_center
 import operations
 import validation
 import access
@@ -32,7 +33,7 @@ import social_integrations
 from yallah_prospection import SEGMENTS
 
 ROOT = Path(__file__).resolve().parent
-DB = Path(os.environ.get('YALLAH_DB', ROOT / 'data' / 'yallah.sqlite3'))
+DB = Path(os.environ.get('YALLAH_DB') or (ROOT / 'data' / 'yallah.sqlite3'))
 TOKEN = secrets.token_urlsafe(32)
 
 _intake_hits = {}
@@ -78,6 +79,20 @@ def initialize(recover=True):
     social_limits = social_integrations.SocialRateLimitManager(connect)
     access.production_check()
     DB.chmod(0o600)
+
+def configuration_contexte():
+    """Contexte non secret pour le diagnostic de configuration."""
+    with connect() as con:
+        comptes_admin = con.execute("SELECT COUNT(*) FROM users WHERE role='admin' AND active=1").fetchone()[0]
+        dernier = con.execute("SELECT value FROM settings WHERE key='last_backup'").fetchone()
+    return {
+        'comptes_admin': comptes_admin,
+        'dernier_backup': dernier['value'] if dernier else '',
+        'pages_seo': len(b2c.construire_matrice()),
+        'db': str(DB),
+        'maintenant': datetime.now().astimezone().isoformat(timespec='seconds'),
+    }
+
 
 def state(prenom='', langue='fr'):
     with connect() as con:
@@ -257,6 +272,10 @@ class Handler(BaseHTTPRequestHandler):
                 'sync_intervals_seconds': social_integrations.DEFAULT_SYNC_INTERVAL_SECONDS,
                 'tokens_exposed': False,
             })
+        if url.path == '/api/config/status':
+            if self.user['role'] != 'admin':
+                return self.respond({'error': 'Accès administrateur requis'}, 403)
+            return self.respond(config_center.rapport_configuration(configuration_contexte()))
         if url.path == '/api/operations':
             result = operations.dashboard()
             if self.user['role'] in ('commercial', 'lecture'):
@@ -322,7 +341,7 @@ class Handler(BaseHTTPRequestHandler):
             data['token']=TOKEN
             data['user']=self.user
             return self.respond(data)
-        files={'/':'index.html','/app.js':'app.js','/style.css':'style.css','/operations.js':'operations.js','/prospector.js':'prospector.js','/autonome.js':'autonome.js'}
+        files={'/':'index.html','/configuration':'index.html','/app.js':'app.js','/style.css':'style.css','/operations.js':'operations.js','/prospector.js':'prospector.js','/autonome.js':'autonome.js','/config.js':'config.js'}
         if url.path not in files: return self.respond({'error':'Introuvable'},404)
         file=ROOT/'web'/files[url.path]
         mime={'html':'text/html','js':'text/javascript','css':'text/css'}[file.suffix[1:]]
@@ -362,6 +381,9 @@ class Handler(BaseHTTPRequestHandler):
         try:
             body=self.json_body(250000 if self.path=='/api/import' else 100000)
             actor = self.user['username']
+            if self.path == '/api/config/test':
+                if not self.permit('admin'): return
+                return self.respond(config_center.tester_connecteur(str(body.get('connecteur', ''))))
             if self.path == '/api/operations':
                 action = body.get('action')
                 if not self.permit(action): return

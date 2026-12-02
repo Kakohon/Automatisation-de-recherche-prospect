@@ -685,6 +685,7 @@ def collecter_web(requetes=None, max_resultats=25, con=None):
         erreurs.append(f"Groq {type(exc).__name__}")
 
     segments_autorises = set(SEGMENTS_PROSPECTION)
+    ecartes_particuliers = 0
     for idx, r in enumerate(resultats_tavily):
         q = qualifs.get(idx) or {}
         if q.get("qualifie") is not True:
@@ -695,20 +696,19 @@ def collecter_web(requetes=None, max_resultats=25, con=None):
         url = str(r.get("url", "")).strip()
         if not nom or segment not in (segments_autorises | {"candidat"}) or not url:
             continue
+        # Règle d'or B2C : aucune collecte de particuliers/candidats sur le web.
+        # Seules les demandes volontairement entrantes sont acceptées ; la recherche
+        # web est strictement réservée aux professionnels. Rien n'est stocké ici.
+        if segment in ("famille", "candidat"):
+            ecartes_particuliers += 1
+            continue
         extrait = str(r.get("content", "")).strip()[:400]
         host = (urlparse(url).hostname or "").lower()
         domaines_sociaux = ("facebook.com", "instagram.com", "tiktok.com", "linkedin.com",
                             "x.com", "twitter.com", "youtube.com", "t.me", "telegram.me")
         origine_sociale = any(host == d or host.endswith("." + d) for d in domaines_sociaux)
-        if segment == "famille":
-            profil_detecte = "particulier"
-            source_detectee = "reseau_social_public" if origine_sociale else "annonce_publique_b2c"
-        elif segment == "candidat":
-            profil_detecte = "candidat"
-            source_detectee = "reseau_social_public" if origine_sociale else "annonce_publique_b2c"
-        else:
-            profil_detecte = "professionnel"
-            source_detectee = "reseau_social" if origine_sociale else "annuaire"
+        profil_detecte = "professionnel"
+        source_detectee = "reseau_social" if origine_sociale else "annuaire"
         ville_candidate = str(q.get("ville", "")).strip()
         preuve_ville = _norm_ville(nom + " " + extrait)
         ville = ville_candidate if (
@@ -737,6 +737,7 @@ def collecter_web(requetes=None, max_resultats=25, con=None):
         "fournisseurs": ["Tavily", "Groq"],
         "resultats_tavily": len(resultats_tavily),
         "resultats_qualifies": len(bruts),
+        "ecartes_hors_prospection": ecartes_particuliers,
         "requetes": len(requetes_actives),
         "plafond_journalier": plafond,
         "utilises_aujourdhui": used + len(resultats_tavily),

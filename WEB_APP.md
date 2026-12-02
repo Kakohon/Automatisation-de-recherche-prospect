@@ -53,6 +53,30 @@ Aucun consentement n’a été attribué aux fiches du dépôt. Les exemples son
 
 Voir `.env.example` (valeurs vides, aucun secret). L’application lit les variables d’environnement et **ne charge pas `.env` automatiquement**. Injecter les secrets via le gestionnaire de secrets du serveur, jamais via le navigateur, Git ou une conversation.
 
+### Diagnostic intégré (page Configuration)
+
+La page **Configuration** (visible pour le rôle `admin`, URL directe `/configuration`)
+affiche 10 domaines
+(accès, email, WhatsApp, webhooks, recherche, digest, réseaux sociaux, données, IA B2C,
+site) avec leur statut, les variables manquantes, les étapes et la documentation.
+Elle ne renvoie **aucune valeur secrète** : seulement « défini / absent / invalide ».
+
+Les boutons de test (`resend`, `smtp`, `imap`, `whatsapp`, `tavily`, `groq`) ouvrent une
+session ou lisent une ressource chez le fournisseur, puis se déconnectent : **aucun
+message n’est envoyé**. API correspondantes, réservées à l’administrateur :
+
+- `GET /api/config/status` — rapport complet sans secret ;
+- `POST /api/config/test` — `{"connecteur": "resend"}`.
+
+En ligne de commande :
+
+```bash
+python3 manage.py config-check [--json] [--strict]
+python3 manage.py config-test resend   # smtp, imap, whatsapp, tavily, groq
+```
+
+Procédure détaillée, fournisseur par fournisseur : [CONFIGURATION_EFFECTIVE.md](CONFIGURATION_EFFECTIVE.md).
+
 Variables communes pour autoriser des envois réels :
 
 | Variable | Rôle |
@@ -142,7 +166,7 @@ Dans le bac à sable Arena de cette session, les domaines des API Resend et Meta
 
 ```bash
 python3 -m unittest discover -s tests -v
-node --check web/app.js  # si Node est installé
+node --check web/app.js && node --check web/config.js  # si Node est installé
 ```
 
 Les tests utilisent des bases temporaires et des appels fournisseurs simulés. Ils couvrent notamment les refus, les autorisations liées aux destinations, les gardes d’activation, la simulation sans réseau, la file, la pause, les limites, la revalidation, les issues incertaines, la désinscription signée et les formats de requêtes.

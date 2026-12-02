@@ -19,6 +19,24 @@ python3 webapp.py --port 8000
 
 Ouvrez `http://localhost:8000` (ou l’aperçu Arena). Aucune dépendance externe. Les données sont importées dans une base SQLite privée, séparée des JSON utilisés par les scripts CLI.
 
+**Bilan et mise en service :** l’état réel de chaque fonctionnalité est décrit dans
+[BILAN_FONCTIONNEL.md](BILAN_FONCTIONNEL.md) ; la procédure pas-à-pas pour activer les
+envois réels (email, WhatsApp, recherche web, digest, webhooks) est dans
+[CONFIGURATION_EFFECTIVE.md](CONFIGURATION_EFFECTIVE.md).
+
+La page **Configuration** (compte administrateur) diagnostique 10 domaines, indique les
+variables manquantes et teste chaque fournisseur **sans envoyer de message**. En ligne de
+commande :
+
+```bash
+python3 manage.py config-check          # état complet, sans secret
+python3 manage.py config-check --strict # code retour 1 si un bloquant manque
+python3 manage.py config-test resend    # aussi : smtp, imap, whatsapp, tavily, groq
+```
+
+Tant que `YALLAH_ENABLE_LIVE` vaut `0`, l’application reste en **simulation sécurisée** :
+tout est préparé, validé et traçable, mais aucun message réel n’est envoyé.
+
 **Sans ouvrir de terminal :**
 - **Sur poste local (double-clic)** : double-cliquez sur **`Lancer_Yallah.command`** (macOS / Linux) ou **`Lancer_Yallah.bat`** (Windows) — le serveur unifié démarre et ouvre automatiquement `http://127.0.0.1:8000` dans votre navigateur (un second double-clic rouvre simplement l’onglet si le serveur tourne déjà).
 - **En ligne (Cloud 1-clic)** : déployez le dépôt via **`render.yaml`** (*Render → New → Blueprint*, disque persistant `/var/data` et mot de passe `admin` fort généré automatiquement) ou via le **`Dockerfile`** fourni (Railway, Koyeb, Coolify, Docker Desktop avec volume monté sur `/data`).
@@ -157,7 +175,7 @@ python yallah_prospection.py --phase 3 --niveau A
 python yallah_prospection.py --ville Rabat --niveau A
 python yallah_prospection.py --segment hotel --langue darija
 python yallah_prospection.py --sans-messages             # contacts seuls
-python -m unittest discover -s tests -v                  # 98 tests
+python -m unittest discover -s tests -v                  # 297 tests
 ```
 
 ### Niveaux de vérification

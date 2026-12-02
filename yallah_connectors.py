@@ -185,12 +185,22 @@ class EmailConnector:
         if html_body:
             msg.add_alternative(html_body, subtype="html")
 
-        with smtplib.SMTP(smtp_host, smtp_port, timeout=25) as client:
-            if use_tls:
-                client.starttls(context=ssl.create_default_context())
-            if smtp_user and smtp_pass:
-                client.login(smtp_user, smtp_pass)
-            client.send_message(msg)
+        # Port 465 = TLS implicite (SMTPS) ; port 587 = STARTTLS. Les deux sont
+        # acceptés pour que la configuration d'un fournisseur réel soit directe.
+        if smtp_port == 465:
+            with smtplib.SMTP_SSL(smtp_host, smtp_port, timeout=25,
+                                  context=ssl.create_default_context()) as client:
+                if smtp_user and smtp_pass:
+                    client.login(smtp_user, smtp_pass)
+                client.send_message(msg)
+        else:
+            with smtplib.SMTP(smtp_host, smtp_port, timeout=25) as client:
+                if use_tls:
+                    client.starttls(context=ssl.create_default_context())
+                    client.ehlo()
+                if smtp_user and smtp_pass:
+                    client.login(smtp_user, smtp_pass)
+                client.send_message(msg)
         msg_id = hashlib.sha256(f"{check['email']}|{subject}|{_utc_now()}".encode()).hexdigest()[:20]
         return {"ok": True, "provider": "smtp", "provider_id": "smtp-" + msg_id}
 
