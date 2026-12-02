@@ -7,6 +7,7 @@ import sqlite3
 from pathlib import Path
 
 import access
+import config_center
 import operations
 import webapp
 import yallah_autonome as autonome
@@ -30,6 +31,8 @@ def main():
     audit_cmd=sub.add_parser('audit-export');audit_cmd.add_argument('--format',choices=('csv','json'),default='csv');audit_cmd.add_argument('--out',default='')
     sub.add_parser('imap-poll')
     sub.add_parser('check')
+    cfg=sub.add_parser('config-check');cfg.add_argument('--json',action='store_true');cfg.add_argument('--strict',action='store_true')
+    ctest=sub.add_parser('config-test');ctest.add_argument('connecteur',choices=('resend','smtp','imap','whatsapp','tavily','groq'))
     args=parser.parse_args()
     if args.command=='restore':
         if not args.confirm: parser.error('Restauration destructive : sauvegarder la base actuelle et ajouter --confirm')
@@ -102,6 +105,32 @@ def main():
         for msg in polled:
             results.append(autonome.enregistrer_reponse({'canal':'email','expediteur':msg['sender_email'],'contenu':msg['body']},actor='imap'))
         print(json.dumps({'fetched':len(polled),'processed':results},ensure_ascii=False))
+    elif args.command=='config-check':
+        rapport=config_center.rapport_configuration(webapp.configuration_contexte())
+        if args.json:
+            print(json.dumps(rapport,ensure_ascii=False,indent=2))
+        else:
+            print('Configuration Yallah — environnement :',rapport['environnement'],'— mode :',rapport['mode_envoi'])
+            for section in rapport['sections']:
+                print(f"\n[{section['statut_libelle'].upper()}] {section['titre']} ({section['niveau']})")
+                for item in section['items']:
+                    marque={'ok':'✓','manquant':'✗','invalide':'!','optionnel':'○','info':'i'}.get(item['etat'],'?')
+                    print(f"  {marque} {item['cle']:<34} {item.get('detail','')}")
+                if section['manquants']:
+                    print('  Manque :',', '.join(section['manquants']))
+                for etape in section['etapes']:
+                    print('  →',etape)
+            print('\nRésumé :',rapport['resume']['sections_pretes'],'/',rapport['resume']['sections_total'],'sections prêtes ·',
+                  rapport['resume']['manquants'],'élément(s) requis manquant(s).')
+            if rapport['a_faire_en_priorite']:
+                print('En priorité :',', '.join(rapport['a_faire_en_priorite']))
+        if args.strict and rapport['resume']['bloquants_prets']<rapport['resume']['bloquants_total']:
+            raise SystemExit(1)
+    elif args.command=='config-test':
+        resultat=config_center.tester_connecteur(args.connecteur)
+        print(json.dumps(resultat,ensure_ascii=False,indent=2))
+        if not resultat.get('ok'):
+            raise SystemExit(1)
     else:
         with webapp.connect() as con:
             print('Intégrité :',con.execute('PRAGMA integrity_check').fetchone()[0])

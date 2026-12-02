@@ -388,6 +388,8 @@ class ProspectorTests(unittest.TestCase):
         self.assertNotEqual(requetes[0], requetes[1])
 
     def test_collecter_web_exclut_segments_non_pro_et_reseaux_sociaux(self):
+        # Règle d'or (PROSPECTION_AUTONOME.md §3) : la recherche web est strictement
+        # B2B ; les particuliers et candidats sont écartés sans être stockés.
         def fake_post(url, payload, api_key, timeout=25):
             if "tavily.com" in url:
                 return {"results": [
@@ -406,19 +408,12 @@ class ProspectorTests(unittest.TestCase):
             "GROQ_API_KEY": "test-groq"
         }):
             bruts, meta = prospector.collecter_web(["hotel"], con=self.con)
-        self.assertEqual([b["nom"] for b in bruts],
-                         ["Hôtel Riad", "Demande publique ménage Casablanca"])
-        self.assertEqual(bruts[1]["profil"], "particulier")
-        self.assertEqual(bruts[1]["source_kind"], "reseau_social_public")
+        self.assertEqual([b["nom"] for b in bruts], ["Hôtel Riad"])
+        self.assertEqual(bruts[0]["profil"], "professionnel")
         self.assertEqual(meta["resultats_tavily"], 2)
-        finding, categorie = prospector.qualifier_finding(self.con, bruts[1])
-        self.assertIsNotNone(finding)
-        self.assertEqual(categorie, "insere")
-        self.assertEqual(finding["profil"], "particulier")
-        self.assertEqual(finding["statut"], "a_verifier")
-        self.assertFalse(finding["email"] or finding["tel"] or finding["whatsapp"])
-        self.assertIn("prise de contact volontaire", finding["action_recommandee"])
-        self.assertFalse(prospector._source_entrante_volontaire(bruts[1]))
+        self.assertEqual(meta["ecartes_hors_prospection"], 1)
+        # La demande publique écartée ne crée aucune fiche exploitable.
+        self.assertEqual(self.con.execute("SELECT COUNT(*) FROM prospect_findings").fetchone()[0], 0)
 
     def test_csv_source_url_obligatoire(self):
         chemin = Path(self.temp.name) / "veille.csv"
@@ -594,18 +589,25 @@ class B2CDemandesTests(unittest.TestCase):
         # Le moteur ne stocke qu'un établissement professionnel qualifié par Groq.
         def fake_post(url, payload, api_key, timeout=25):
             if "tavily.com" in url:
-                return {"results": [{"title": "Famille Exemple", "url": "https://famille.example.ma",
-                                     "content": "Recherche une aide ménagère"}]}
+                return {"results": [
+                    {"title": "Famille Exemple", "url": "https://famille.example.ma",
+                     "content": "Recherche une aide ménagère"},
+                    {"title": "Candidat Exemple", "url": "https://candidat.example.ma",
+                     "content": "Cherche un emploi de femme de ménage"},
+                ]}
             return {"choices": [{"message": {"content": json.dumps({"items": [
                 {"id": 0, "qualifie": True, "nom": "Famille Exemple", "segment": "famille",
-                 "ville": "Casablanca", "besoin_probable": ["MEN"], "signaux": "particulier"}
+                 "ville": "Casablanca", "besoin_probable": ["MEN"], "signaux": "particulier"},
+                {"id": 1, "qualifie": True, "nom": "Candidat Exemple", "segment": "candidat",
+                 "ville": "Casablanca", "besoin_probable": ["MEN"], "signaux": "candidat"},
             ]})}}]}
         with patch.object(prospector, "_api_post_json", side_effect=fake_post), patch.dict(os.environ, {
             "YALLAH_RESEARCH_ENABLED": "1", "TAVILY_API_KEY": "test-tavily",
             "GROQ_API_KEY": "test-groq"
         }):
-            bruts, _meta = prospector.collecter_web(["menage"])
+            bruts, meta = prospector.collecter_web(["menage"])
         self.assertEqual(bruts, [])
+        self.assertEqual(meta["ecartes_hors_prospection"], 2)
 
     def test_collecter_csv_rejette_lignes_famille(self):
         import csv

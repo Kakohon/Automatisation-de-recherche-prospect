@@ -41,6 +41,32 @@ class WebTests(unittest.TestCase):
         with urlopen(req) as response:
             return json.load(response)
 
+    def test_page_configuration_accessible_par_url_directe(self):
+        with urlopen(self.base + '/configuration') as response:
+            html = response.read().decode('utf-8')
+        self.assertIn('/config.js', html)
+        self.assertIn('id="content"', html)
+
+    def test_configuration_status_sans_secret(self):
+        with patch.dict(os.environ, {'RESEND_API_KEY': 're_secret_test', 'YALLAH_PUBLIC_URL': 'https://app.example.ma'}):
+            data = self.request('/api/config/status')
+        self.assertIn('sections', data)
+        self.assertFalse(data['secrets_exposes'])
+        self.assertNotIn('re_secret_test', json.dumps(data))
+        self.assertIn('https://app.example.ma', json.dumps(data))
+
+    def test_configuration_status_reservee_admin(self):
+        with patch.object(webapp.access, 'authenticate', return_value={'username': 'lecteur', 'role': 'lecture'}):
+            with self.assertRaises(HTTPError) as ctx:
+                self.request('/api/config/status')
+        self.assertEqual(ctx.exception.code, 403)
+
+    def test_configuration_test_connecteur_sans_cle(self):
+        with patch.dict(os.environ, {}, clear=True):
+            result = self.request('/api/config/test', {'connecteur': 'resend'})
+        self.assertFalse(result['ok'])
+        self.assertIn('RESEND_API_KEY', result['message'])
+
     def test_basic_authentication_protects_api(self):
         with patch.dict(os.environ, {'YALLAH_ADMIN_PASSWORD': 'test-password-for-http-auth'}):
             with self.assertRaises(HTTPError) as ctx:

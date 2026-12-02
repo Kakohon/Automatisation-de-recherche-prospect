@@ -30,3 +30,18 @@ aside{display:flex;flex-direction:column}aside nav{overflow-y:auto;flex:1;min-he
 .pipe-pill.active{background:#eaf2e9;border-color:var(--green)}.pipe-pill.active strong,.pipe-pill.active span{color:var(--green)}
 .note.alert-crit{background:#fdeceb;color:#9b2c20;border:1px solid #f5c6c2}
 @media(max-width:650px){aside{display:block}aside nav{display:flex;overflow-x:auto;overflow-y:hidden}.pipeline .pipeline-column{flex-basis:240px}}
+
+/* Centre de configuration */
+.badge.ko{background:#fdeceb;color:#9b2c20}
+.config-card code,.config-doc code,.note code{background:#f1f4ec;border:1px solid #e3e8dd;border-radius:4px;padding:1px 5px;font-size:11px}
+.config-niveau{margin:0 0 12px;font-size:11px}
+.config-etat{display:inline-flex;align-items:center;gap:5px;font-size:11px;padding:3px 7px;border-radius:5px;background:#eef3e9;color:#527655;white-space:nowrap}
+.config-etat.manquant,.config-etat.invalide{background:#fdeceb;color:#9b2c20}
+.config-etat.optionnel{background:#f0f1ed;color:#7b8179}
+.config-etat.info{background:#eef2f7;color:#4f657c}
+.config-card td code{white-space:nowrap}
+.config-steps{margin:10px 0 0 18px;padding:0;font-size:12px;color:#5f6f66}
+.config-steps li{margin:6px 0}
+.config-doc{font-size:11px;margin:6px 0 0}
+.config-test-result .note{margin:14px 0 0}
+.config-test-result small{display:block;margin-top:4px;color:#7d8478}
