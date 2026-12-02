@@ -181,10 +181,11 @@ seniors et gestion immobilière.
 Le plafond YALLAH_RESEARCH_MAX_PER_DAY est un **budget journalier partagé et
 persisté** (50 résultats examinés par défaut, pas 50 à chaque cycle). Le moteur
 fait tourner au maximum YALLAH_RESEARCH_QUERIES_PER_CYCLE requêtes par passage.
-La recherche reste inactive tant que YALLAH_RESEARCH_ENABLED=1 et
-YALLAH_RESEARCH_API_URL ne sont pas configurés. Si YALLAH_RESEARCH_API_KEY est
-défini, il est transmis à l'endpoint configuré comme Bearer token. Le digest
-reste quotidien et indépendant de la fréquence de recherche.
+La recherche utilise **Tavily** pour trouver les pages et **Groq** pour classer
+les résultats. Elle reste inactive tant que YALLAH_RESEARCH_ENABLED n'est pas
+égal à `1` et que TAVILY_API_KEY et GROQ_API_KEY ne sont pas configurées dans
+l'environnement du serveur. Ne pas mettre ces clés dans Git. Le digest reste
+quotidien et indépendant de la fréquence de recherche.
 
 Cette planification ne lance **aucun message commercial** : elle découvre,
 vérifie, dédoublonne, score et prépare les fiches. Les particuliers et candidats
@@ -266,7 +267,7 @@ kill switch. Tout envoi réel exige une validation UI explicite.
 
 | Variable | Rôle |
 |---|---|
-| `YALLAH_RESEARCH_ENABLED` / `YALLAH_RESEARCH_API_URL` / `YALLAH_RESEARCH_API_KEY` | API de recherche autorisée (pros) |
+| `YALLAH_RESEARCH_ENABLED` / `TAVILY_API_KEY` / `GROQ_API_KEY` | Recherche web Tavily et classement Groq (professionnels uniquement) |
 | `YALLAH_RESEARCH_INTERVAL_HOURS` / `YALLAH_RESEARCH_QUERIES_PER_CYCLE` / `YALLAH_RESEARCH_MAX_PER_DAY` | Intervalle 5 h, rotation des requêtes et budget journalier partagé |
 | `YALLAH_DIGEST_TO` / `YALLAH_DIGEST_WHATSAPP` / `YALLAH_DIGEST_AUTO` / `YALLAH_DIGEST_HOUR` | rapport quotidien propriétaire |
 | `YALLAH_ENABLE_LIVE` | maître d'ouverture des envois réels (0 par défaut) |
